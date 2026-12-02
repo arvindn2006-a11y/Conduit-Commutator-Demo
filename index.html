@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PLASMA RUN: SHADOW CIRCUIT — An Arvind Original</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Main Game / Background Canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Atmospheric Scanline & Vignette Overlay -->
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <!-- CINEMATIC INTRO OVERLAY -->
+  <section id="intro-screen" class="screen active" aria-label="Cinematic Intro">
+    <canvas id="intro-canvas"></canvas>
+    <div class="intro-content">
+      <div id="intro-brand" class="intro-brand" aria-hidden="true"></div>
+      <div id="intro-title-wrap" class="intro-title-wrap hidden">
+        <div class="intro-subtitle">SUBSTATION RELAY PROTOCOL</div>
+        <h1 class="intro-title">PLASMA RUN<span class="title-colon">:</span> <span class="title-accent">SHADOW CIRCUIT</span></h1>
+        <div id="press-any-key" class="press-any-key">PRESS ANY KEY OR CLICK TO START</div>
+      </div>
+    </div>
+    <button id="skip-intro-btn" class="skip-btn" type="button">SKIP INTRO [ESC]</button>
+  </section>
+
+  <!-- FUTURISTIC LOADING SCREEN -->
+  <section id="loading-screen" class="screen" aria-label="Loading">
+    <canvas id="loading-canvas"></canvas>
+    <div class="loading-container">
+      <div class="loading-gears">
+        <div class="gear gear-lg"></div>
+        <div class="gear gear-md"></div>
+        <div class="gear gear-sm"></div>
+      </div>
+      <div class="loading-header">
+        <span class="loading-tag">INITIALIZING SUBSTATION CORE</span>
+        <span id="loading-percent" class="loading-percent">0%</span>
+      </div>
+      <div class="loading-bar-track">
+        <div id="loading-bar-fill" class="loading-bar-fill"></div>
+        <div class="loading-bar-glow"></div>
+      </div>
+      <p id="loading-tip" class="loading-tip">TIP: Flip commutator brush contacts with [E] or [SPACE] or Click to align plasma flow.</p>
+    </div>
+  </section>
+
+  <!-- MAIN MENU -->
+  <section id="menu-screen" class="screen" aria-label="Main Menu">
+    <canvas id="menu-bg-canvas"></canvas>
+    <div class="menu-layout">
+      <header class="menu-header">
+        <div class="brand-pill">AN ARVIND ORIGINAL</div>
+        <h1 class="menu-logo">PLASMA RUN<br /><span>SHADOW CIRCUIT</span></h1>
+        <div class="player-profile-bar" id="menu-profile-bar">
+          <div class="profile-stat"><span class="label">LVL</span><span id="profile-level" class="val">1</span></div>
+          <div class="profile-stat"><span class="label">XP</span><span id="profile-xp" class="val">0</span></div>
+          <div class="profile-stat"><span class="label">COINS</span><span id="profile-coins" class="val coin-val">0</span></div>
+          <div class="profile-stat"><span class="label">STARS</span><span id="profile-stars" class="val star-val">0 / 45</span></div>
+          <button id="daily-reward-btn" class="daily-reward-btn" type="button">DAILY REWARD</button>
+        </div>
+      </header>
+
+      <nav class="menu-nav" aria-label="Primary Menu">
+        <button class="menu-btn primary" data-action="new-game"><span class="btn-icon">⚡</span><span class="btn-text">NEW GAME</span><span class="btn-sub">Start Campaign</span></button>
+        <button class="menu-btn" id="btn-continue" data-action="continue"><span class="btn-icon">▶</span><span class="btn-text">CONTINUE</span><span class="btn-sub" id="continue-sub">Level 1</span></button>
+        <button class="menu-btn" data-action="level-select"><span class="btn-icon">◈</span><span class="btn-text">LEVEL SELECT</span><span class="btn-sub">5 Worlds · 15 Levels</span></button>
+        <button class="menu-btn" data-action="arcade-mode"><span class="btn-icon">⚙</span><span class="btn-text">ARCADE MODE</span><span class="btn-sub">Time Attack · Shadow · Perfect</span></button>
+        <button class="menu-btn" data-action="endless-mode"><span class="btn-icon">∞</span><span class="btn-text">ENDLESS SURVIVAL</span><span class="btn-sub">Infinite Escalation</span></button>
+        <button class="menu-btn" data-action="daily-challenge"><span class="btn-icon">★</span><span class="btn-text">DAILY CHALLENGE</span><span class="btn-sub" id="daily-sub">24h Seeded Run</span></button>
+        <div class="menu-btn-row">
+          <button class="menu-btn compact" data-action="garage"><span class="btn-icon">🛡</span><span class="btn-text">GARAGE</span></button>
+          <button class="menu-btn compact" data-action="upgrades"><span class="btn-icon">▲</span><span class="btn-text">UPGRADES</span></button>
+          <button class="menu-btn compact" data-action="achievements"><span class="btn-icon">🏆</span><span class="btn-text">ACHIEVEMENTS</span></button>
+        </div>
+        <div class="menu-btn-row">
+          <button class="menu-btn compact" data-action="settings"><span class="btn-icon">☰</span><span class="btn-text">SETTINGS</span></button>
+          <button class="menu-btn compact" data-action="how-to-play"><span class="btn-icon">?</span><span class="btn-text">HOW TO PLAY</span></button>
+        </div>
+      </nav>
+    </div>
+  </section>
+
+  <!-- SUB-MODALS (Level Select, Arcade, Garage, Upgrades, Achievements, Settings, How to Play) -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="modal-title" class="modal-title">TITLE</h2>
+        <button id="modal-close-btn" class="modal-close-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="game-hud" class="hud hidden">
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="hud-card">
+          <div class="hud-label" id="hud-mode-label">WORLD 1 · LEVEL 1</div>
+          <div class="hud-value-lg" id="hud-level-name">First Current</div>
+        </div>
+        <div class="hud-bars">
+          <div class="hud-bar-row">
+            <span class="bar-label">HEALTH</span>
+            <div class="bar-track"><div id="hud-health-bar" class="bar-fill health"></div></div>
+            <span id="hud-health-val" class="bar-num">100%</span>
+          </div>
+          <div class="hud-bar-row">
+            <span class="bar-label">STABILITY</span>
+            <div class="bar-track"><div id="hud-stability-bar" class="bar-fill stability"></div></div>
+            <span id="hud-stability-val" class="bar-num">100%</span>
+          </div>
+          <div class="hud-bar-row">
+            <span class="bar-label">POWER OUT</span>
+            <div class="bar-track"><div id="hud-power-bar" class="bar-fill power"></div></div>
+            <span id="hud-power-val" class="bar-num">0 / 100 kW</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-timer" id="hud-timer">01:30</div>
+        <div class="hud-surge-alert hidden" id="hud-surge-alert">⚠ VOLTAGE SURGE IMMINENT</div>
+        <div class="hud-shadow-alert hidden" id="hud-shadow-alert">👁 SHADOW PROXIMITY: <span id="hud-shadow-dist">--</span>m</div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-metrics-grid">
+          <div class="metric"><span class="m-lbl">SCORE</span><span id="hud-score" class="m-val">0</span></div>
+          <div class="metric"><span class="m-lbl">COMBO</span><span id="hud-combo" class="m-val accent">x1.0</span></div>
+          <div class="metric"><span class="m-lbl">VOLTAGE</span><span id="hud-voltage" class="m-val">0V</span></div>
+          <div class="metric"><span class="m-lbl">ROTOR</span><span id="hud-rotor" class="m-val">1.0x</span></div>
+          <div class="metric"><span class="m-lbl">RELAYS</span><span id="hud-relays" class="m-val">0/1</span></div>
+          <div class="metric"><span class="m-lbl">SHADOW</span><span id="hud-shadow" class="m-val">--</span></div>
+        </div>
+        <div class="hud-controls">
+          <button id="hud-pause-btn" class="hud-icon-btn" title="Pause [ESC/P]">❚❚</button>
+          <button id="hud-restart-btn" class="hud-icon-btn" title="Instant Restart [R]">↻</button>
+          <button id="hud-fs-btn" class="hud-icon-btn" title="Fullscreen [F]">⛶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Power-ups & Controls Hint -->
+    <div class="hud-bottom">
+      <div id="hud-active-powerups" class="hud-powerups"></div>
+      <div class="hud-hint">
+        <span>[WASD / Arrows] Move</span>
+        <span>[E / Space / Click] Flip Brush</span>
+        <span>[Q] Pulse Dash</span>
+        <span>[R] Restart</span>
+        <span>[P / Esc] Pause</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE / VICTORY / DEFEAT OVERLAY -->
+  <div id="state-overlay" class="state-overlay hidden">
+    <div class="state-card">
+      <div id="state-badge" class="state-badge">PAUSED</div>
+      <h2 id="state-title" class="state-title">SYSTEM HALTED</h2>
+      <div id="state-stars" class="state-stars hidden"></div>
+      <div id="state-stats" class="state-stats"></div>
+      <div id="state-actions" class="state-actions"></div>
+    </div>
+  </div>
+
+  <!-- ACHIEVEMENT TOAST -->
+  <div id="achievement-toast" class="achievement-toast hidden" role="status">
+    <div class="toast-icon">🏆</div>
+    <div class="toast-content">
+      <div class="toast-kicker">ACHIEVEMENT UNLOCKED</div>
+      <div id="toast-title" class="toast-title">First Spark</div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
